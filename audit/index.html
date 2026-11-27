@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四瓶颈的度量缺口 · 74 篇文献横向审计</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#0d1117;
+     color:#e6edf3;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:48px 28px 90px}
+h1{font-size:26px;font-weight:650;letter-spacing:-.4px;margin:0 0 6px}
+h2{font-size:19px;font-weight:600;margin:38px 0 14px;padding-bottom:7px;border-bottom:1px solid #21262d}
+h3{font-size:15.5px;font-weight:600;margin:26px 0 10px;color:#c9d1d9}
+p{margin:11px 0;font-size:14.5px;color:#c9d1d9}
+strong{color:#e6edf3;font-weight:650}
+code{background:#161b22;border:1px solid #21262d;border-radius:4px;padding:1px 5px;font-size:12.5px;
+     font-family:ui-monospace,Consolas,monospace;color:#79c0ff}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13px}
+th{background:#161b22;text-align:left;padding:8px 11px;border:1px solid #21262d;font-weight:600;color:#c9d1d9}
+td{padding:8px 11px;border:1px solid #21262d;vertical-align:top;color:#b1bac4}
+tr:hover td{background:#12171f}
+blockquote{border-left:3px solid #30363d;padding:4px 0 4px 16px;margin:14px 0;color:#8b949e;font-size:13.5px}
+hr{border:none;border-top:1px solid #21262d;margin:30px 0}
+ul,ol{margin:12px 0 12px 22px;font-size:14.5px;color:#c9d1d9}
+li{margin:6px 0}
+a{color:#58a6ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.card{display:block;background:#11161d;border:1px solid #21262d;border-radius:10px;
+      padding:18px 20px;margin:12px 0;color:inherit}
+.card:hover{border-color:#30363d;background:#141a22;text-decoration:none}
+.card h3{margin:0 0 6px;color:#e6edf3}
+.card p{margin:0;font-size:13px;color:#8b949e}
+.meta{color:#8b949e;font-size:13px;margin-bottom:24px}
+</style></head><body><div class="wrap">
+
+<h1>四瓶颈的度量缺口</h1>
+<div class="meta">一次 74 篇文献的横向审计 ｜ 数据截止 2026-11 ｜ 黄谦</div>
+
+<h2>问题</h2>
+<p>关于「通用智能还差什么」的讨论，长期停留在瓶颈清单层面：能效、世界模型、持续学习、具身性。
+清单本身已经稳定，但没有人审计过——这些瓶颈的进展是否可被合成判断。</p>
+<p>所以本文问的不是「哪些架构有希望」，而是：<strong>已发表的架构级候选，能不能被放到同一把尺子上量？</strong></p>
+
+<h2>三条主要发现</h2>
+<table>
+<tr><th>发现</th><th>数字</th></tr>
+<tr><td>无法换算到与人脑同一坐标系</td><td><strong>91%（49/54）</strong>；四瓶颈中只有能效有 5 篇给出可对齐档位</td></tr>
+<tr><td>能效与具身不是根本矛盾</td><td>朴素脉冲化损失 <strong>37.07</strong> 个百分点；针对性架构修复压到 <strong>1.73</strong>，小于基线标准差 4.3</td></tr>
+<tr><td>持续学习连坐标系都没有</td><td>13 篇中可比数字组数为 <strong>0</strong>；双报率 <strong>4/13</strong></td></tr>
+</table>
+<p>结论：<strong>四瓶颈共同的第一缺口是度量，不是架构。</strong></p>
+
+<h2>规模与过程</h2>
+<table>
+<tr><th>项目</th><th>数值</th></tr>
+<tr><td>纳入文献</td><td>74 条（54 篇主表 + 20 篇窗口外奠基）</td></tr>
+<tr><td>排除记录</td><td>79 条，分 5 类原因，5 类计数之和等于总数</td></tr>
+<tr><td>证据冲突</td><td>8 对，按三档标注：4 明文 / 3 推论 / 1 无依据</td></tr>
+<tr><td>可复现率</td><td>13%（7/54 有公开代码）</td></tr>
+<tr><td>数据版本</td><td>6 版全部保留，不覆盖，任何一版可单独查看</td></tr>
+</table>
+<p>过程中脚本抓出自己三次真错误，其中一次是假设了表格列的位置，得出「11/13 全错」的假结论。
+另请独立审稿人审了成果：11 条意见中 2 条经核实为编造、3 条属实，最致命的一条是核心数字未携带适用边界。
+真问题全部修复，假发现逐条列出核实过程，没有藏。</p>
+
+<h2>可查看的产物</h2>
+
+<a class="card" href="论文.html">
+  <h3>论文全文</h3>
+  <p>中文全文，含摘要、方法、五个发现、局限、数据可得性、两个附录</p>
+</a>
+
+<a class="card" href="审计标本.html">
+  <h3>审计标本页</h3>
+  <p>一页看全：规模、三个入口、版本史、审稿记录</p>
+</a>
+
+<a class="card" href="文献库总览.html">
+  <h3>文献库总览</h3>
+  <p>七张表，可搜索可排序，原始 CSV 全量内联在页面里</p>
+</a>
+
+<a class="card" href="冲突矩阵.html">
+  <h3>冲突矩阵</h3>
+  <p>四瓶颈十格矩阵，悬停看每一格的证据与依据档位</p>
+</a>
+
+<a class="card" href="审计协议.html">
+  <h3>审计协议</h3>
+  <p>七条规则，与领域无关，可直接套用到别的审查场景</p>
+</a>
+
+<hr>
+<p class="meta">说明：这是完成稿的工作版本，尚未投稿。任意一条结论都可以现场抽查原文与数据行。</p>
+
+</div></body></html>
