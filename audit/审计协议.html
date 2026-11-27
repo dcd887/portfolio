@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>审计协议</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#0d1117;
+     color:#e6edf3;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:48px 28px 90px}
+h1{font-size:26px;font-weight:650;letter-spacing:-.4px;margin:0 0 6px}
+h2{font-size:19px;font-weight:600;margin:38px 0 14px;padding-bottom:7px;border-bottom:1px solid #21262d}
+h3{font-size:15.5px;font-weight:600;margin:26px 0 10px;color:#c9d1d9}
+p{margin:11px 0;font-size:14.5px;color:#c9d1d9}
+strong{color:#e6edf3;font-weight:650}
+code{background:#161b22;border:1px solid #21262d;border-radius:4px;padding:1px 5px;font-size:12.5px;
+     font-family:ui-monospace,Consolas,monospace;color:#79c0ff}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13px}
+th{background:#161b22;text-align:left;padding:8px 11px;border:1px solid #21262d;font-weight:600;color:#c9d1d9}
+td{padding:8px 11px;border:1px solid #21262d;vertical-align:top;color:#b1bac4}
+tr:hover td{background:#12171f}
+blockquote{border-left:3px solid #30363d;padding:4px 0 4px 16px;margin:14px 0;color:#8b949e;font-size:13.5px}
+hr{border:none;border-top:1px solid #21262d;margin:30px 0}
+ul,ol{margin:12px 0 12px 22px;font-size:14.5px;color:#c9d1d9}
+li{margin:6px 0}
+a{color:#58a6ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.card{display:block;background:#11161d;border:1px solid #21262d;border-radius:10px;
+      padding:18px 20px;margin:12px 0;color:inherit}
+.card:hover{border-color:#30363d;background:#141a22;text-decoration:none}
+.card h3{margin:0 0 6px;color:#e6edf3}
+.card p{margin:0;font-size:13px;color:#8b949e}
+.meta{color:#8b949e;font-size:13px;margin-bottom:24px}
+</style></head><body><div class="wrap"><p class="meta"><a href="index.html">← 返回审计总览</a></p><h1 id="_1">可审计工作协议</h1>
+<blockquote>
+<p>一页，与领域无关。适用于任何「需要向别人证明我没编」的工作。
+来源：2026-11 一次 74 篇文献审计的复盘（该次审计中，本文列出的规则各自抓出过至少一次真实错误）。</p>
+</blockquote>
+<hr />
+<h2 id="_2">适用场景</h2>
+<p>任何要交出去、且对方会问「你凭什么这么说」的成果：</p>
+<ul>
+<li>文献 / 法规 / 判例的梳理</li>
+<li>归类、认定、评级等有争议的判断</li>
+<li>数据清洗与统计口径</li>
+<li>竞品调研、市场分析</li>
+</ul>
+<p>不适用：一次性的、没人会复核的、纯探索性草稿。那种直接写就行。</p>
+<hr />
+<h2 id="_3">七条规则</h2>
+<h3 id="_4">规则一：版本文件永不覆盖</h3>
+<p>做什么：每次实质性修改产出新版本（v1 → v2 → …），旧版原样保留。</p>
+<p>为什么：错误一旦写进唯一副本就不可回滚。本次审计中，一个脚本误把 v6 覆盖成 v5 的内容，因为 v5 还在，重跑一次就恢复了；如果是原地改，那份工作直接丢失。</p>
+<p>怎么检查：目录里能列出完整的版本序列，且每个版本的文件大小/时间戳不同。</p>
+<p>海关场景：归类结论变更时，保留旧结论与变更理由，不覆盖。</p>
+<hr />
+<h3 id="dump">规则二：核对前先 dump 结构</h3>
+<p>做什么：任何「对不上」的判断在报告之前，先打印相关文件的实际表头、行数、字段名。</p>
+<p>为什么：本次出现的三次真实错误（生成器覆盖、抓错列、编造列名），成因完全一致——假设了某处的样子，而没有去看。</p>
+<p>怎么检查：报告里每条不一致，都附得上「我打印了什么」。</p>
+<p>海关场景：报「与上一版不符」之前，先把两版的字段逐项列出来，不要凭记忆比对。</p>
+<hr />
+<h3 id="_5">规则三：验收标准写成脚本，且在任务开始前写</h3>
+<p>做什么：任务下发前先写好验收脚本（行数、列名、算术、ID 可解析、字节一致），交付后由脚本判定。</p>
+<p>为什么：本次所有被查出的真错误都由脚本抓到；所有靠「看」得出的判断，错了两条（编造列名、误判列违规）。</p>
+<p>怎么检查：验收结论是 PASS / FAIL，不是「基本一致」。</p>
+<p>海关场景：税则号必须能过校验位；数量必须能对上汇总；申报要素缺项必须是 0 条。</p>
+<hr />
+<h3 id="_6">规则四：证据三值分级，不许二值化</h3>
+<p>做什么：每条结论标为三档之一，不许模糊。</p>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>明文</td>
+<td>依据里直接写了这句话</td>
+</tr>
+<tr>
+<td>推论</td>
+<td>依据里的两个事实互斥，需推断</td>
+</tr>
+<tr>
+<td>无依据</td>
+<td>已查，没找到</td>
+</tr>
+</tbody>
+</table>
+<p>为什么：二值（有/没有）会把「我没找到」和「不存在」混为一谈。本次审计初稿把 6 条都标成「明文」，核实后 2 条其实是「推论」——那两篇承认的是困难，随后自己解决了，不构成取舍。</p>
+<p>怎么检查：「明文」档必须附可检索的原文片段。</p>
+<p>海关场景：明文规定 / 需类推 / 无依据，三档分开写，不许混。</p>
+<hr />
+<h3 id="_7">规则五：更正留痕在数据字段里，不只在报告里</h3>
+<p>做什么：降级、撤回、修改理由写进记录本身（备注字段），不只写在工作总结或邮件里。</p>
+<p>为什么：报告会被遗忘、会传丢；数据字段会跟着数据走。本次 2 条冲突的降级理由写在 <code>mechanism</code> 字段内，任何人读 CSV 都能看到为什么降，不依赖文档。</p>
+<p>怎么检查：只看数据文件（不看任何说明文档），能回答「这条为什么是这个结论」。</p>
+<p>海关场景：归类理由写在记录里，不写在审批意见里。</p>
+<hr />
+<h3 id="_8">规则六：交叉复核，且复核方必须独立</h3>
+<p>做什么：让没参与制作的人审；审的人不许是同一个模型/同一批人。</p>
+<p>为什么：本次请独立审稿人审，11 条意见里 2 条是编造的（编了不存在的字段、编了不存在的违规）。但另外 3 条是真的，其中 1 条是最致命的。交叉复核的价值不在「都对」，在于它能找到自己做盲的角落。</p>
+<p>怎么检查：审稿人每条意见都必须附「我如何验证」，写不出的降为「疑问」不能标「致命」。</p>
+<p>海关场景：双人复核制度，复核人必须独立查依据，不能只签「同意」。</p>
+<hr />
+<h3 id="_9">规则七：平凡零值必须分账</h3>
+<p>做什么：因机制设计而必然为零的指标，与真实测得的零，分开报。</p>
+<p>为什么：本次审计里有一篇论文自报「遗忘率 0.00」，但它的机制是权重冻结——权重从未被改，遗忘当然为零。这不是零遗忘，是记账方式。 不分账会污染整条趋势线。</p>
+<p>怎么检查：看到 0、满分、100%，先问「这个指标在这个机制下有没有可能不为零」。</p>
+<p>海关场景：表面符合（字面满足）与实质符合分开认定，不许用前者充后者。</p>
+<h3 id="distinct">规则七之补：先数 distinct，再数空值</h3>
+<p>做什么：检查一个字段有没有信息量时，先数它有多少个不同取值，再数有多少空值。</p>
+<p>为什么：空值率会掩盖「全是同一个值」。</p>
+<p>本次三个项目里出现过两类相反的情况：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>空值率</th>
+<th>distinct 值</th>
+<th>真实问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>关盾 <code>status</code></td>
+<td>0%</td>
+<td>1（全是「有效」）</td>
+<td>单值字段，筛选等于没筛</td>
+</tr>
+<tr>
+<td>税则通 <code>supervision</code></td>
+<td>100%</td>
+<td>1（全是空）</td>
+<td>字段是占位符</td>
+</tr>
+</tbody>
+</table>
+<p>只看空值率，第一种看起来完美（0% 空），第二种立刻暴露。
+只看 distinct，第二种只是「1 个值」，第一种同样是「1 个值」。</p>
+<p>两个指标一起看，才知道这个字段是在承载信息还是在充数。</p>
+<p>怎么检查：</p>
+<pre><code>distinct 值个数 == 1  →  该字段无区分力，必须查明是设计如此还是数据缺失
+空值率 == 100%        →  字段是占位符，文档必须说明
+空值率 == 0 且 distinct 很少（&lt; 5） →  高度可疑，值得抽查
+</code></pre>
+<p>海关场景：申报要素里某个字段全是「无」，与某个字段全是空，是两回事——
+前者是申报人填了「无」，后者是系统没采到。混为一谈会得出相反的结论。</p>
+<hr />
+<h2 id="_10">最小检查清单</h2>
+<p>交付前逐项打勾：</p>
+<pre><code>[ ] 版本序列完整，旧版未覆盖
+[ ] 每条结论有可检索的依据片段
+[ ] 证据三档标完，无「有/没有」二值
+[ ] 更正留痕在数据字段里
+[ ] 验收脚本跑过，结论是 PASS/FAIL
+[ ] 排除项有原因分类，且分类合计 = 总数
+[ ] 0 值和满分项已确认非平凡
+[ ] 交叉复核意见逐条附验证方法
+</code></pre>
+<hr />
+<h2 id="_11">三条反例（本次真实踩过）</h2>
+<table>
+<thead>
+<tr>
+<th>我做了什么</th>
+<th>后果</th>
+<th>对应规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用 <code>retain</code> 去匹配 <code>Retention</code></td>
+<td>漏掉两篇，把 4 篇算成 2 篇</td>
+<td>规则三</td>
+</tr>
+<tr>
+<td>假设「C 列是第 7 个单元格」</td>
+<td>抓到「原始」列，得出 11/13 全错的假结论</td>
+<td>规则二</td>
+</tr>
+<tr>
+<td>生成脚本里留着写 CSV 的代码</td>
+<td>自动覆盖了刚修好的 v6，正文全丢</td>
+<td>规则一</td>
+</tr>
+</tbody>
+</table>
+<p>三条的成因完全相同：假设，而不是去看。</p>
+<hr />
+<h2 id="_12">一句话</h2>
+<p>这套协议的全部内容，就是把「我没编」这句话变成一件可以被别人验证的事。</p>
+<p>做不到可验证，就只能靠信任；而信任在需要签字、需要担责的场合不够用。</p></div></body></html>
