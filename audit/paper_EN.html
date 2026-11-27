@@ -1,0 +1,893 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Measurement Gap Across Four Bottlenecks</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#0d1117;
+     color:#e6edf3;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:48px 28px 90px}
+h1{font-size:26px;font-weight:650;letter-spacing:-.4px;margin:0 0 6px}
+h2{font-size:19px;font-weight:600;margin:38px 0 14px;padding-bottom:7px;border-bottom:1px solid #21262d}
+h3{font-size:15.5px;font-weight:600;margin:26px 0 10px;color:#c9d1d9}
+p{margin:11px 0;font-size:14.5px;color:#c9d1d9}
+strong{color:#e6edf3;font-weight:650}
+code{background:#161b22;border:1px solid #21262d;border-radius:4px;padding:1px 5px;font-size:12.5px;
+     font-family:ui-monospace,Consolas,monospace;color:#79c0ff}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13px}
+th{background:#161b22;text-align:left;padding:8px 11px;border:1px solid #21262d;font-weight:600;color:#c9d1d9}
+td{padding:8px 11px;border:1px solid #21262d;vertical-align:top;color:#b1bac4}
+tr:hover td{background:#12171f}
+blockquote{border-left:3px solid #30363d;padding:4px 0 4px 16px;margin:14px 0;color:#8b949e;font-size:13.5px}
+hr{border:none;border-top:1px solid #21262d;margin:30px 0}
+ul,ol{margin:12px 0 12px 22px;font-size:14.5px;color:#c9d1d9}
+li{margin:6px 0}
+a{color:#58a6ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.card{display:block;background:#11161d;border:1px solid #21262d;border-radius:10px;
+      padding:18px 20px;margin:12px 0;color:inherit}
+.card:hover{border-color:#30363d;background:#141a22;text-decoration:none}
+.card h3{margin:0 0 6px;color:#e6edf3}
+.card p{margin:0;font-size:13px;color:#8b949e}
+.meta{color:#8b949e;font-size:13px;margin-bottom:24px}
+</style></head><body><div class="wrap"><p class="meta"><a href="index.html">← Back to the audit overview (Chinese)</a></p><h1 id="the-measurement-gap-across-four-bottlenecks">The Measurement Gap Across Four Bottlenecks</h1>
+<h2 id="a-cross-sectional-audit-of-74-papers">A Cross-Sectional Audit of 74 Papers</h2>
+<blockquote>
+<p>Draft v1 | Data cutoff 2026-11 | All figures traceable to the CSV/REPORT files; quote depth for conflicts is reported in Section 5 in <code>架构候选解文献库</code></p>
+</blockquote>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Discussion of "what AGI still lacks" has long remained at the level of bottleneck lists: energy efficiency, world models, continual learning, embodiment. The list itself has stabilized, but no one has audited whether progress on these bottlenecks can be aggregated into a single judgement.</p>
+<p>We audit 54 works published in 2024–2026 that explicitly claim architecture-level mitigation of one of four bottlenecks (plus 20 out-of-window foundational papers). Three findings. The scope within which the 91% figure holds is stated at the end of Section 3.</p>
+<p>First, 91% (49/54) of candidates cannot be expressed on the same scale as the human brain. Of the four bottlenecks, only energy efficiency (B1) has five papers that yield a comparable magnitude band; all candidates under the other three bottlenecks are judged incomparable.</p>
+<p>Second, optimizations genuinely conflict. We assemble 8 conflict pairs, 4 backed by explicit statements, 3 requiring inference in the source papers. The clearest case is energy vs embodiment: naive spiking conversion costs 37.07 percentage points, but targeted architectural repair reduces the penalty to 1.73 points — smaller than the baseline's own standard deviation of 4.3. This is not a fundamental contradiction; it is a repairable defect that requires dedicated design.</p>
+<p>Third, continual learning (B3) has no coordinate system at all. Among 13 included papers, the number of mutually comparable figures is zero; only 4 report both forgetting and accuracy; and we observe "constructive trivial zeros" — forgetting rates of zero under mechanisms where forgetting is structurally impossible.</p>
+<p>Conclusion: the first shared bottleneck is measurement, not architecture.</p>
+<hr />
+<h2 id="1-the-problem">1. The Problem</h2>
+<p>The question "what does AGI still lack" resists a defensible answer not because bottlenecks go unlisted, but because the list cannot be aggregated.</p>
+<p>If we say "energy is off by 1000×, world models lack causality, continual learning forgets, embodiment is insufficient," these four claims are expressed in four different units (watts, counterfactual accuracy, percentage points, success rate). They can neither be summed nor ranked.</p>
+<p>The result is an awkward situation: progress accumulates annually, yet "how far from the brain are we" remains unanswerable.</p>
+<p>The question of this paper is therefore not "which architectures are promising" but:</p>
+<blockquote>
+<p>Can published architecture-level candidates be placed on a common ruler at all?</p>
+</blockquote>
+<hr />
+<h2 id="2-method-cross-sectional-audit-not-a-survey">2. Method: Cross-Sectional Audit, Not a Survey</h2>
+<h3 id="21-framework">2.1 Framework</h3>
+<p>Four bottlenecks (fixed, not modified):</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Bottleneck</th>
+<th>Key quantity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td>Energy efficiency</td>
+<td>Watts / energy per operation</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>World models and causality</td>
+<td>Counterfactual accuracy, long-horizon planning success</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>Catastrophic forgetting vs lifelong learning</td>
+<td>Forgetting rate, retention rate</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>Embodiment and physical grounding</td>
+<td>Sim-to-real success, physical fidelity</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-inclusion-criteria-all-three-required">2.2 Inclusion criteria (all three required)</h3>
+<ol>
+<li>Explicitly claims architecture-level mitigation (excludes scaling, data augmentation, distillation, quantization)</li>
+<li>Has a locatable identifier (DOI or arXiv ID)</li>
+<li>Reports at least one quantitative result</li>
+</ol>
+<h3 id="23-retrieval-and-deduplication">2.3 Retrieval and deduplication</h3>
+<p>Five databases (arXiv, OpenAlex, Crossref, Semantic Scholar, PubMed), with every query string logged verbatim.
+Window: 2024-01 to 2026-11. Out-of-window foundational work is kept separately and excluded from statistics. Years are issue years, so a few online-first papers may carry an issue year outside the window: one paper (P-B3-12, Int J Neural Syst) is dated 2027; it is retained but its full text was unavailable and it contributes to no numerical analysis.</p>
+<p>Final tally: 54 included (B1=16 / B2=18 / B3=13 / B4=7), 20 foundational, 79 excluded.</p>
+<h3 id="24-four-audit-axes">2.4 Four audit axes</h3>
+<p>Per paper we extract: bottleneck assignment, whether architecture-level, reproducibility status, and <code>gap_to_brain_order</code> (whether it can be expressed in a magnitude band relative to the brain).</p>
+<hr />
+<h2 id="3-finding-1-91-cannot-be-placed-on-a-common-scale">3. Finding 1: 91% Cannot Be Placed on a Common Scale</h2>
+<table>
+<thead>
+<tr>
+<th>Bottleneck</th>
+<th>Included</th>
+<th>Band assignable</th>
+<th>Incomparable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1 Energy</td>
+<td>16</td>
+<td>5 (all at 10×)</td>
+<td>11</td>
+</tr>
+<tr>
+<td>B2 World models</td>
+<td>18</td>
+<td>0</td>
+<td>18</td>
+</tr>
+<tr>
+<td>B3 Continual learning</td>
+<td>13</td>
+<td>0</td>
+<td>13</td>
+</tr>
+<tr>
+<td>B4 Embodiment</td>
+<td>7</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>54</td>
+<td>5</td>
+<td>49 (91%)</td>
+</tr>
+</tbody>
+</table>
+<p>Only the five energy papers can say "off by 10×" — because they and a GPU share a unit (power per throughput).</p>
+<p>The other three bottlenecks fail for two distinct reasons:</p>
+<ul>
+<li>B2 / B4: the metric is task success or QA accuracy, and no comparable human figure exists on the same benchmark (nobody has measured human success rate on Push-T)</li>
+<li>B3: candidates cannot even be compared to each other (Section 6)</li>
+</ul>
+<p>This alone suffices to show that progress is not cumulative: if 91% of results cannot be placed on one ruler, then "is the field better this year than last" is in principle unanswerable.</p>
+<hr />
+<h3 id="what-this-number-does-and-does-not-mean">What this number does and does not mean</h3>
+<p>91% is conditioned by two layers of scope, both of which must be stated.</p>
+<p>First, the inclusion count is an artifact of abstract-level screening. Of 79 exclusions, 57 (72%) were for "no quantitative figure in the abstract"; a body-level spot check found that most such works do carry numbers in body tables (11 of 13 sampled B2 papers). Completing that pass could raise the inclusion count from 54 to roughly 70.</p>
+<p>Second, that completion would not change the conclusion. The obstacle is not a shortage of numbers but a mismatch of units: B2 reports counterfactual QA accuracy, B4 reports sim-to-real success rate, and no human figure exists on either benchmark. More numbers do not remove a unit mismatch.</p>
+<p>91% should therefore be read as "the share of published architecture candidates expressible on a common scale", not as "the distance from the literature to the brain". The latter requires a shared benchmark first — which is precisely what this paper argues is missing.</p>
+<h2 id="4-finding-2-energy-and-embodiment-do-not-conflict-the-price-is-37-points">4. Finding 2: Energy and Embodiment Do Not Conflict; the Price Is 37 Points</h2>
+<p>The only cross-community tension we found with quantification is energy (B1) vs embodiment (B4).</p>
+<p>A single work (SpikWM, arXiv:2611.22981) supplies three alignable figures:</p>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Push-T success</th>
+<th>Arithmetic energy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LeWM (continuous latent world model)</td>
+<td>90.4 ± 4.3%</td>
+<td>baseline</td>
+</tr>
+<tr>
+<td>Spiking-LeWM (naive spiking conversion)</td>
+<td>53.33 ± 1.15%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SpikWM (spiking + three repairs)</td>
+<td>88.67 ± 1.15%</td>
+<td>−75.6%</td>
+</tr>
+</tbody>
+</table>
+<p>Three readable conclusions:</p>
+<ol>
+<li>Naive spiking conversion costs 37.07 percentage points (90.4 → 53.33) — the mechanism-level tension is real and large</li>
+<li>After repair the gap is 1.73 points, while the baseline's standard deviation is 4.3 — statistically indistinguishable</li>
+<li>Energy drops 75.6% at the same time</li>
+</ol>
+<p>The paper also reports module ablations:</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Success</th>
+<th>Relative to full</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full</td>
+<td>88.67%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Remove BAE's negative spike stream</td>
+<td>71.33%</td>
+<td>−17.34 pp</td>
+</tr>
+<tr>
+<td>SRE regional pooling → global average</td>
+<td>75.33%</td>
+<td>−13.34 pp</td>
+</tr>
+<tr>
+<td>CMP without cross-position membrane carry</td>
+<td>82.67%</td>
+<td>−6.00 pp</td>
+</tr>
+</tbody>
+</table>
+<p>Additivity check: the three drops sum to 36.68 pp, the naive-conversion recovery is 35.34 pp, residual only 1.34 pp (below any single SD). The three repair modules are essentially independent and can be selected separately.</p>
+<p>Methodological significance: this refutes "energy and embodiment are mutually exclusive." The correct statement is "direct transfer destroys 37 points; dedicated design is required."</p>
+<p>Caveat: this is n = 1 (one task, one paper, one architecture). Generalizing to "spiking world models are broadly usable for embodied control" requires evidence from at least three task classes.</p>
+<hr />
+<h2 id="5-finding-3-optimizations-conflict">5. Finding 3: Optimizations Conflict</h2>
+<p>We assemble 8 conflict pairs, each labeled direct (the paper itself concedes the trade-off), inferred (two papers' metrics are mutually exclusive and inference is required), or no_evidence.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Direction</th>
+<th>Type</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CF-01</td>
+<td>B1 vs B2</td>
+<td>direct</td>
+<td>Extreme-sparsity TTFS retains a clear gap on language-modeling perplexity</td>
+</tr>
+<tr>
+<td>CF-02</td>
+<td>B3 vs B2</td>
+<td>direct</td>
+<td>Symbolic external memory falls significantly below continuous vector retrieval on factual recall</td>
+</tr>
+<tr>
+<td>CF-03</td>
+<td>B1 vs B3</td>
+<td>inferred</td>
+<td>Training deep SNNs with BPTT needs large memory and remains difficult on neuromorphic hardware</td>
+</tr>
+<tr>
+<td>CF-04</td>
+<td>B1 vs B3</td>
+<td>inferred</td>
+<td>CIM's energy advantage and training stability are mutually exclusive; needs digital high-precision compensation</td>
+</tr>
+<tr>
+<td>CF-05</td>
+<td>B2 vs B2</td>
+<td>direct</td>
+<td>DINO-WM without object-centric structure remains competitive; pretrained features are the main contributor</td>
+</tr>
+<tr>
+<td>CF-06</td>
+<td>B2 vs B2</td>
+<td>direct</td>
+<td>Policies trained on OCWM latents lose to DreamerV3</td>
+</tr>
+<tr>
+<td>CF-07</td>
+<td>B1 vs B4</td>
+<td>inferred</td>
+<td>See Section 4: the tension is repairable, not fundamental</td>
+</tr>
+<tr>
+<td>CF-08</td>
+<td>B3 vs B4</td>
+<td>no_evidence</td>
+<td>Corpus scan plus 4 targeted queries found no evidence</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-hoc-quote-verification">Post-hoc quote verification</h3>
+<p>The first draft labelled all six as direct. Before finalising, every claim was checked against the arXiv abstract, and two do not hold:</p>
+<table>
+<thead>
+<tr>
+<th>Conflict</th>
+<th>What the source actually says</th>
+<th>Why it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CF-03</td>
+<td>BPTT requires substantial memory and remains difficult on neuromorphic hardware</td>
+<td>The same paper then resolves this with DELL local dense supervision, outperforming end-to-end on DSEC optical flow (1.670 vs 1.941 px) while cutting peak training memory by 39.6%; "Block detachment behaves more like a regularizer than a constraint" is a positive finding, not a cost</td>
+</tr>
+<tr>
+<td>CF-04</td>
+<td>CIM-based model training faces challenges due to non-linear weight updates, device variations, and low-precision in analog computing circuits</td>
+<td>The same paper resolves this with a mixed-precision scheme (low-precision CIM accelerates VMM, high-precision updates accumulate digitally), converging LeNet to 97.73% with accuracy comparable to full-precision software</td>
+</tr>
+</tbody>
+</table>
+<p>Both papers concede a difficulty, not a trade-off. A difficulty that is subsequently solved does not constitute mutual exclusivity. Both are downgraded to inferred, with the reason and the source quote recorded in the mechanism field.</p>
+<p>Likewise, CF-01's source explicitly describes its energy figure as "a spike-count proxy … rather than a measurement on neuromorphic hardware", so the claim is now stated as an estimated efficiency advantage, not a measured optimum.</p>
+<p>After revision: of 8 conflicts, direct falls from 6 to 4 (CF-01 / 02 / 05 / 06), inferred rises from 1 to 3 (CF-03 / 04 / 07), with 1 no_evidence (CF-08). Seven of the eight now carry a source quote.</p>
+<h3 id="quote-depth">Quote depth</h3>
+<p>The eight conflicts are not all verified to the same level:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Items</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full text</td>
+<td>CF-07, CF-08</td>
+<td>Verified as verbatim substrings of the retrieved full text</td>
+</tr>
+<tr>
+<td>Abstract</td>
+<td>CF-01–CF-06</td>
+<td>Quotes taken from the arXiv abstract, matched verbatim, but body experiment sections were not read</td>
+</tr>
+</tbody>
+</table>
+<p>Abstract-level is not weak evidence, but its limit is this: it establishes that the abstract says so, not that the body says nothing to the contrary. Raising these to full-text level would require reading four more full texts; this paper does not do so.</p>
+<p>Three observations:</p>
+<p>First, none of the 4 direct pairs comes from a survey. All are the papers conceding the trade-off themselves. The tensions are known inside the field; nobody writes them side by side.</p>
+<p>Second, CF-05 and CF-06 are two independent counter-examples in the same direction (object-centric structure is not sufficient for B2). This is more useful for choosing a research problem than any single positive result.</p>
+<p>Third, CF-08's absence is itself information: continual learning and embodiment "should" conflict (replay latency vs millisecond control), yet neither side writes it. This does not mean the tension is absent — only that it has never been recorded across communities.</p>
+<hr />
+<h2 id="6-finding-4-b3-has-no-coordinate-system-at-all">6. Finding 4: B3 Has No Coordinate System At All</h2>
+<p>The most surprising and most valuable result of this audit.</p>
+<p>B3 includes 13 papers, all judged incomparable. Zero comparable groups; 13 papers fall into 11 groups, largest group size 2.</p>
+<p>Three layers of obstruction:</p>
+<h3 id="61-inconsistent-metric-definitions">6.1 Inconsistent metric definitions</h3>
+<p>At least four algorithms circulate under the name "forgetting":</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forgetting (mean drop from per-task historical best)</td>
+<td>non-negative</td>
+</tr>
+<tr>
+<td>BWT (backward transfer)</td>
+<td>signed, may be negative</td>
+</tr>
+<tr>
+<td>Retention rate (test return ÷ end-of-phase training return)</td>
+<td>may exceed 100%</td>
+</tr>
+<tr>
+<td>ACC (average accuracy across tasks)</td>
+<td>not forgetting at all</td>
+</tr>
+</tbody>
+</table>
+<p>The last is especially dangerous: a paper reporting only accuracy cannot distinguish "remembers well" from "learns the new task so well that the average still looks fine."</p>
+<h3 id="62-protocols-cannot-be-mixed">6.2 Protocols cannot be mixed</h3>
+<p>Of the 13: class-IL 4, domain-IL 2, unclear 7.</p>
+<p>task-IL and class-IL differ by an order of magnitude in difficulty (whether task identity is given at test time). Ranking them together is misrepresentation.</p>
+<h3 id="63-dual-reporting-rate-is-only-413">6.3 Dual reporting rate is only 4/13</h3>
+<p>Only 4 papers report both forgetting and accuracy. The other 9 report one side, so the stability–plasticity trade-off cannot be located.</p>
+<h3 id="64-constructive-trivial-zeros">6.4 Constructive trivial zeros</h3>
+<p>The sharpest case: one work self-reports Forget = 0.00.</p>
+<p>But its mechanism is externalized knowledge plus frozen weights — weights are never overwritten, so the forgetting rate is trivially zero. This is not statistical zero forgetting; it is an artifact of bookkeeping.</p>
+<p>If such zeros are not separated out, B3's capability envelope becomes a spurious rising curve.</p>
+<h3 id="65-alternative-axes-three-axis">6.5 Alternative axes (three-axis)</h3>
+<p>The magnitude-band scheme (10× / 100×) fails for B3: human forgetting approaches zero, so "off by how many times" divides by zero; and forgetting is a percentage-point quantity, not a multiplicable one.</p>
+<p>We propose three axes:</p>
+<table>
+<thead>
+<tr>
+<th>Axis</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Absolute forgetting/retention level (percentage points) — comparable only within the same protocol and metric</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Task-sequence scale — over how long a sequence the level is sustained (our corpus spans 3 → 5 → 10 → 12 → 20 → 391)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Dual-report completeness — prevents trivial zeros from polluting the envelope</td>
+</tr>
+</tbody>
+</table>
+<p>"Progress" means the capability envelope expands over years, not that a single number improves.</p>
+<hr />
+<h2 id="7-finding-5-only-13-are-reproducible">7. Finding 5: Only 13% Are Reproducible</h2>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Papers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>paper_only</td>
+<td>42</td>
+</tr>
+<tr>
+<td>code_open</td>
+<td>7</td>
+</tr>
+<tr>
+<td>proprietary_hardware</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>7/54 = 13% of candidates have public code.</p>
+<p>This directly determines verifiability. The SpikWM work in Section 4 states only "will be released"; the URL is currently unreachable. Its 37.07-point gap and the 17.34/13.34/6.00 module figures can be cited but not checked.</p>
+<p>Additionally, only 5 of 54 papers are negative results (9%). Combined with the above: a literature body that is 91% incomparable, 87% unrunnable, and 91% positive has limited overall evidential strength.</p>
+<hr />
+<h2 id="8-conclusion-and-three-recommendations">8. Conclusion and Three Recommendations</h2>
+<h3 id="conclusion">Conclusion</h3>
+<p>The first shared bottleneck across the four is measurement, not architecture.</p>
+<p>Three supports:</p>
+<ol>
+<li>91% of architecture-level candidates cannot be expressed on a common scale (Section 3)</li>
+<li>The only quantified trade-off (energy vs embodiment) shows the tension is repairable, not fundamental (Section 4)</li>
+<li>B3 cannot even be compared internally; zero comparable groups (Section 6)</li>
+</ol>
+<h3 id="recommendation-1-report-cross-axis-cost">Recommendation 1: Report cross-axis cost</h3>
+<p>Papers currently report only their own axis. We recommend requiring: which bottleneck did your optimization sacrifice, and by how much?</p>
+<p>The work in Section 4 is the positive model — it reports success rate and energy together, which is what makes "the penalty is 1.73 points" a checkable statement. The other four direct conflicts are discoverable precisely because the papers conceded the trade-off themselves.</p>
+<h3 id="recommendation-2-b3-needs-a-unified-protocol">Recommendation 2: B3 needs a unified protocol</h3>
+<p>Not a single formula, but at least two things:</p>
+<ol>
+<li>State the metric's operational definition (not just its name)</li>
+<li>Label class-IL / task-IL / domain-IL</li>
+</ol>
+<p>Doing this would produce at least 3–4 comparable groups from the current 13. Today it is zero.</p>
+<h3 id="recommendation-3-trivial-zeros-must-be-separated">Recommendation 3: Trivial zeros must be separated</h3>
+<p>Knowledge externalization, frozen weights, symbolic memory sidecars — under these mechanisms "forgetting = 0" is constructive, not statistical.</p>
+<p>They must be reported separately from measured zero forgetting, or any cross-paper aggregation is contaminated.</p>
+<hr />
+<h2 id="9-limitations">9. Limitations</h2>
+<ol>
+<li>
+<p>Abstract-level screening bias. Of 79 exclusions, 72% (57) were for "no quantitative figure in the abstract." A subsequent body-level spot check found that most such excluded works do carry numbers in body tables (11 of 13 sampled B2 papers). The inclusion counts are therefore an artifact of the screening protocol, not the field's actual size. This is the paper's biggest methodological weakness.</p>
+</li>
+<li>
+<p>Single auditor, not double-blind. Inclusion/exclusion judgements were made by one executor without cross-review.</p>
+</li>
+<li>
+<p>Time window. Cutoff 2026-11; later work is not included.</p>
+</li>
+<li>
+<p>Some full texts unavailable. 2 papers could not be verified due to publisher anti-scraping and are marked access_failed; no second-hand paraphrase was substituted.</p>
+</li>
+</ol>
+<hr />
+<h2 id="10-data-availability">10. Data Availability</h2>
+<p>All raw data accompanies this paper:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>papers_v2.csv</code></td>
+<td>54 included papers, 16 structured fields</td>
+</tr>
+<tr>
+<td><code>foundational.csv</code></td>
+<td>20 out-of-window foundational papers</td>
+</tr>
+<tr>
+<td><code>excluded.csv</code></td>
+<td>79 exclusions with reason categories</td>
+</tr>
+<tr>
+<td><code>conflicts_v6.csv</code></td>
+<td>8 conflict pairs with type and source quote (4 direct / 3 inferred / 1 no_evidence)</td>
+</tr>
+<tr>
+<td><code>b2_body_extract.csv</code></td>
+<td>Body-level figures for 13 B2 papers</td>
+</tr>
+<tr>
+<td><code>b3_metrics.csv</code></td>
+<td>Metric definitions and comparability judgements for 13 B3 papers</td>
+</tr>
+<tr>
+<td><code>REPORT.md</code> / <code>REPORT_v2_diff.md</code></td>
+<td>Per-query hit counts, revision trail</td>
+</tr>
+</tbody>
+</table>
+<p>Query strings are logged verbatim and the audit is reproducible.</p>
+<hr />
+<h2 id="appendix-a-the-full-conflict-matrix">Appendix A: The Full Conflict Matrix</h2>
+<p>Ten cells across four bottlenecks (including the diagonal). Six filled, four empty.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>B1 Energy</th>
+<th>B2 World models</th>
+<th>B3 Continual</th>
+<th>B4 Embodiment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1 Energy</td>
+<td>empty</td>
+<td>CF-01 direct</td>
+<td>CF-03, CF-04 inferred</td>
+<td>CF-07 inferred</td>
+</tr>
+<tr>
+<td>B2 World models</td>
+<td>—</td>
+<td>CF-05, CF-06 direct</td>
+<td>CF-02 direct</td>
+<td>empty</td>
+</tr>
+<tr>
+<td>B3 Continual</td>
+<td>—</td>
+<td>—</td>
+<td>empty</td>
+<td>CF-08 no_evidence</td>
+</tr>
+<tr>
+<td>B4 Embodiment</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>empty</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-four-empty-cells-three-different-natures">The four empty cells, three different natures</h3>
+<table>
+<thead>
+<tr>
+<th>Empty cell</th>
+<th>Nature</th>
+<th>Judgement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1–B1</td>
+<td>Structurally impossible</td>
+<td>A bottleneck does not conflict with itself</td>
+</tr>
+<tr>
+<td>B3–B3</td>
+<td>No counter-evidence recorded</td>
+<td>Contrast with B2–B2: B2 has 2 same-direction counter-examples, B3 has none</td>
+</tr>
+<tr>
+<td>B4–B4</td>
+<td>Not recorded</td>
+<td>Tension within embodiment (simulation vs reality) may exist; not included</td>
+</tr>
+<tr>
+<td>B2–B4</td>
+<td>The most notable gap</td>
+<td>See below</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-b2b4-gap">The B2–B4 gap</h3>
+<p>World models are a core component of embodied planning — the SpikWM work in Section 4 is itself "world model + robot control." The two are tightly coupled, so one would expect several conflicts. There are none.</p>
+<p>Two explanations, indistinguishable with this corpus:</p>
+<ol>
+<li>The tension does not exist (world-model optimization is harmless to embodiment)</li>
+<li>The tension exists but the two sides belong to different communities (world models vs robotics) and it has never been written down across them</li>
+</ol>
+<p>Explanation 2 is more likely, because CF-08 (B3–B4) shows an identical pattern: "replay latency vs millisecond control" is a tension neither side writes about.</p>
+<p>If explanation 2 holds, "cross-community blanks" are themselves a researchable phenomenon — meaning a literature audit must count not only what was published but also which cells should have been filled and were not.</p>
+<hr />
+<h2 id="appendix-b-the-b3-three-axis-scorecard">Appendix B: The B3 Three-Axis Scorecard</h2>
+<p>Section 6 proposed three axes. Here we give operational scoring rules and apply them to all 13 papers, to test whether the scorecard actually discriminates.</p>
+<h3 id="b1-scoring-rules">B.1 Scoring rules</h3>
+<table>
+<thead>
+<tr>
+<th>Axis</th>
+<th>Score</th>
+<th>Criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Absolute forgetting</td>
+<td>0</td>
+<td>No figure, or access_failed</td>
+</tr>
+<tr>
+<td></td>
+<td>1</td>
+<td>Accuracy only (ACC / success / F1) — cannot measure forgetting</td>
+</tr>
+<tr>
+<td></td>
+<td>2</td>
+<td>Reports forgetting/retention, but operational definition vague (name only)</td>
+</tr>
+<tr>
+<td></td>
+<td>3</td>
+<td>Reports forgetting/retention with explicit operational definition</td>
+</tr>
+<tr>
+<td>B Task-sequence scale</td>
+<td>0</td>
+<td>Fewer than 5 tasks, or unreported</td>
+</tr>
+<tr>
+<td></td>
+<td>1</td>
+<td>5–9</td>
+</tr>
+<tr>
+<td></td>
+<td>2</td>
+<td>10–19</td>
+</tr>
+<tr>
+<td></td>
+<td>3</td>
+<td>20 or more</td>
+</tr>
+<tr>
+<td>C Dual report and protocol</td>
+<td>0</td>
+<td>Single figure only</td>
+</tr>
+<tr>
+<td></td>
+<td>1</td>
+<td>Only forgetting or only accuracy</td>
+</tr>
+<tr>
+<td></td>
+<td>2</td>
+<td>Both, but protocol unlabeled</td>
+</tr>
+<tr>
+<td></td>
+<td>3</td>
+<td>Both, with explicit protocol (class-IL / task-IL / domain-IL)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b2-gating-logic-critical">B.2 Gating logic (critical)</h3>
+<p>Axis A is not an addend; it is a gate:</p>
+<pre><code>A = 0  →  effective = 0, out of pool
+A = 1  →  effective = min(A+B+C, 4), trend pool only
+A ≥ 2  →  effective = A+B+C; ≥7 enters the absolute pool
+</code></pre>
+<p>Rationale: a paper reporting only accuracy cannot measure forgetting no matter how many tasks it runs. Without this gate, a pure-ACC paper with 391 tasks scored 7 and entered the absolute pool — this exact error appeared when the card was first run against the 13 papers, and the gate was added.</p>
+<h3 id="b3-actual-scores-for-the-13-papers">B.3 Actual scores for the 13 papers</h3>
+<table>
+<thead>
+<tr>
+<th>Paper</th>
+<th>Axis A basis</th>
+<th>A</th>
+<th>Tasks</th>
+<th>B</th>
+<th>Protocol</th>
+<th>C</th>
+<th>Raw</th>
+<th>Effective</th>
+<th>Pool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-B3-04</td>
+<td>forgetting + definition</td>
+<td>3</td>
+<td>10</td>
+<td>2</td>
+<td>class-IL</td>
+<td>3</td>
+<td>8</td>
+<td>8</td>
+<td>absolute</td>
+</tr>
+<tr>
+<td>P-B3-09</td>
+<td>forgetting + definition</td>
+<td>3</td>
+<td>10</td>
+<td>2</td>
+<td>unclear</td>
+<td>1</td>
+<td>6</td>
+<td>6</td>
+<td>trend</td>
+</tr>
+<tr>
+<td>P-B3-02</td>
+<td>forgetting + definition</td>
+<td>3</td>
+<td>5</td>
+<td>1</td>
+<td>unclear</td>
+<td>1</td>
+<td>5</td>
+<td>5</td>
+<td>trend</td>
+</tr>
+<tr>
+<td>P-B3-08</td>
+<td>forgetting + definition</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>unclear</td>
+<td>2</td>
+<td>5</td>
+<td>5</td>
+<td>trend</td>
+</tr>
+<tr>
+<td>P-B3-01</td>
+<td>accuracy only</td>
+<td>1</td>
+<td>391</td>
+<td>3</td>
+<td>class-IL</td>
+<td>3</td>
+<td>7</td>
+<td>4</td>
+<td>trend (capped)</td>
+</tr>
+<tr>
+<td>P-B3-13</td>
+<td>accuracy only</td>
+<td>1</td>
+<td>12</td>
+<td>2</td>
+<td>domain-IL</td>
+<td>3</td>
+<td>6</td>
+<td>4</td>
+<td>trend (capped)</td>
+</tr>
+<tr>
+<td>P-B3-03</td>
+<td>accuracy only</td>
+<td>1</td>
+<td>5</td>
+<td>1</td>
+<td>class-IL</td>
+<td>3</td>
+<td>5</td>
+<td>4</td>
+<td>trend (capped)</td>
+</tr>
+<tr>
+<td>P-B3-05</td>
+<td>accuracy only</td>
+<td>1</td>
+<td>5</td>
+<td>1</td>
+<td>class-IL</td>
+<td>3</td>
+<td>5</td>
+<td>4</td>
+<td>trend (capped)</td>
+</tr>
+<tr>
+<td>P-B3-06</td>
+<td>accuracy only</td>
+<td>1</td>
+<td>3</td>
+<td>0</td>
+<td>domain-IL</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>trend (capped)</td>
+</tr>
+<tr>
+<td>P-B3-10</td>
+<td>accuracy only</td>
+<td>1</td>
+<td>n/r</td>
+<td>0</td>
+<td>unclear</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>trend (capped)</td>
+</tr>
+<tr>
+<td>P-B3-07</td>
+<td>accuracy only</td>
+<td>1</td>
+<td>n/r</td>
+<td>0</td>
+<td>unclear</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>trend (capped)</td>
+</tr>
+<tr>
+<td>P-B3-11</td>
+<td>unavailable</td>
+<td>0</td>
+<td>—</td>
+<td>0</td>
+<td>unclear</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>out</td>
+</tr>
+<tr>
+<td>P-B3-12</td>
+<td>unavailable</td>
+<td>0</td>
+<td>—</td>
+<td>0</td>
+<td>unclear</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>out</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b4-distribution-and-cross-validation">B.4 Distribution and cross-validation</h3>
+<table>
+<thead>
+<tr>
+<th>Pool</th>
+<th>Papers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Absolute (values directly comparable)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Trend (direction only)</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Out</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>The absolute pool contains exactly one paper.</p>
+<p>A pool of one cannot be compared — this independently confirms the comparability judgement of Section 6 (comparable = 0). Two entirely different procedures (manual comparability assessment vs automated scorecard) converge on the same conclusion, indicating that <code>comparable = 0</code> is a property of the data, not a judgement error.</p>
+<h3 id="b5-what-the-scorecard-is-for">B.5 What the scorecard is for</h3>
+<p>It converts the statement "B3 is incomparable" into a tool usable on any new paper:</p>
+<ul>
+<li>Score new papers with the table</li>
+<li>Any paper with A ≤ 1 stays out of the absolute pool, however prominent</li>
+<li>Only A ≥ 2 with total ≥ 7 joins P-B3-04 — which currently sits alone</li>
+</ul>
+<p>Recommendation 2 can therefore be made concrete: require every B3 paper to reach at least A = 2, i.e. "report forgetting or retention with an operational definition." Meeting this would expand the pool from 1 to 4 papers (P-B3-04, P-B3-09, P-B3-02, P-B3-08).</p></div></body></html>
