@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>四瓶颈冲突矩阵</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#0d1117;color:#e6edf3;padding:36px 28px 64px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:20px;font-weight:600;margin-bottom:8px}
+.sub{font-size:13px;color:#8b949e;line-height:1.8;margin-bottom:24px}
+.summary{display:flex;gap:24px;margin-bottom:22px;font-size:13px;color:#8b949e;flex-wrap:wrap}
+.summary b{color:#e6edf3;font-size:19px;font-weight:600;margin-right:4px}
+table{border-collapse:separate;border-spacing:5px;width:100%;table-layout:fixed}
+th.ch,th.rh{font-size:12px;color:#8b949e;font-weight:500;padding:6px 4px;text-align:center}
+th.rh{text-align:right;padding-right:12px;white-space:nowrap;width:112px}
+.bn{display:block;font-size:10.5px;color:#6e7681;margin-top:2px}
+td{vertical-align:top;padding:9px 10px;border-radius:7px;min-height:74px;border:1px solid #21262d}
+td.empty{background:#11151b;border-style:dashed}
+td.direct{background:rgba(46,160,67,.10);border-color:rgba(46,160,67,.35)}
+td.inferred{background:rgba(210,153,34,.10);border-color:rgba(210,153,34,.35)}
+td.no_evidence{background:rgba(110,118,129,.10);border-color:rgba(110,118,129,.35)}
+.emp{color:#30363d;font-size:12px}
+.tag{font-size:11.5px;padding:3px 7px;border-radius:5px;margin-bottom:4px;display:block;line-height:1.5;cursor:help}
+.tag.direct{background:rgba(46,160,67,.18);color:#7ee787}
+.tag.inferred{background:rgba(210,153,34,.18);color:#e3b341}
+.tag.no_evidence{background:rgba(110,118,129,.18);color:#8b949e}
+.k{display:block;font-size:9.5px;opacity:.65;margin-top:1px}
+.legend{display:flex;gap:18px;font-size:12px;color:#8b949e;margin:22px 0 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.gaps{margin-top:26px;padding:16px 20px;background:#161b22;border:1px solid #21262d;border-radius:8px}
+.gaps h2{font-size:13px;font-weight:600;margin-bottom:10px;color:#c9d1d9}
+.gaps ul{list-style:none;font-size:12.5px;color:#8b949e;line-height:2}
+.gaps li::before{content:"空 ";color:#6e7681}
+.note{margin-top:22px;font-size:12px;color:#6e7681;line-height:1.9;border-top:1px solid #21262d;padding-top:16px}
+</style></head><body><div class="wrap">
+<h1>四瓶颈冲突矩阵</h1>
+<p class="sub">每一格代表两个瓶颈之间是否存在「优化 A 会牺牲 B」的证据。<br>
+上方三角（含对角）为有效区域。鼠标悬停可看机制摘要与原文摘录。</p>
+<div class="summary">
+<span><b>6</b>/10 格已填</span>
+<span><b>4</b>格空白</span>
+<span><b>4</b> 条 direct</span>
+<span><b>3</b> 条 inferred</span>
+<span><b>1</b> 条 no_evidence</span>
+</div>
+<table><thead><tr><th class="rh"></th><th class="ch">B1<span class="bn">能效比</span></th><th class="ch">B2<span class="bn">世界模型</span></th><th class="ch">B3<span class="bn">持续学习</span></th><th class="ch">B4<span class="bn">具身性</span></th></tr></thead>
+<tbody><tr><th class="rh">B1<span class="bn">能效比</span></th><td class="empty"><span class="emp">—</span></td><td class="direct"><div class="tag direct" title="极限稀疏 TTFS（每神经元至多一脉冲）编码使 B1 能效最优，但摘要明确报告在语言建模困惑度（长程稠密上下文依赖）上保留明确差距，而 NLU/常识推理相当——压缩脉冲密度直接牺牲长程上下文建模；另 arXiv:2605.08270 指出既有 Spiking Transformer 被动反应范式处理冗余视觉数据产生大量计算开销【原文】a clear gap remains on language modeling perplexity.">CF-01<span class="k">direct</span></div></td><td class="inferred"><div class="tag inferred" title="摘要明确：深层 SNN 用 BPTT 训练需要大量内存且在神经形态硬件上仍然困难；DELL 用局部密集监督替代全局梯度传播，代价是块.detach 行为更像正则化——事件驱动硬件约束直接限制端到端长程梯度训练【原文】training deep SNNs with backpropagation through time (BPTT) requires substantial memory and remains difficult on">CF-03<span class="k">inferred</span></div><div class="tag inferred" title="摘要明确：CIM 模型训练受非线性权重更新、器件变异与模拟电路低精度制约；解法是混合精度——低精度 CIM 加速 VMM、数字单元累积高精度权重更新——即存内计算的能效优势与训练稳定性互斥，需以数字高精度补偿【原文】CIM-based model training faces challenges due to non-linear weight updates, device variations, and low-precision">CF-04<span class="k">inferred</span></div></td><td class="inferred"><div class="tag inferred" title="SpikWM（脉冲化 JEPA 世界模型，Push-T 为机器人操作控制任务）Table 1 补数后重判：连续基线 LeWM†[20] Push-T 成功率 90.4±4.3%，SpikWM (ours) 88.67±1.15%，Δ=90.4−88.67=1.73 个百分点，|Δ|≤2 → 精度持平（同表同指标同单位直接对比）；正文同时报告 SpikWM 算术能耗相对 LeWM 降低 75.6% → 能效与精度同时获得，双赢成立。修复前">CF-07<span class="k">inferred</span></div></td></tr><tr><th class="rh">B2<span class="bn">世界模型</span></th><td class="direct"><div class="tag direct" title="极限稀疏 TTFS（每神经元至多一脉冲）编码使 B1 能效最优，但摘要明确报告在语言建模困惑度（长程稠密上下文依赖）上保留明确差距，而 NLU/常识推理相当——压缩脉冲密度直接牺牲长程上下文建模；另 arXiv:2605.08270 指出既有 Spiking Transformer 被动反应范式处理冗余视觉数据产生大量计算开销【原文】a clear gap remains on language modeling perplexity.">CF-01<span class="k">direct</span></div></td><td class="direct"><div class="tag direct" title="受控研究定性报告：规划成功率与 object-centric 结构正相关，但 DINO-WM（无 object-centric 结构）仍具竞争力，预训练特征是主要贡献者——结构化先验并不总是构成对 B2 的充分架构级缓解【原文】DINO-WM, built on similar frozen pretrained features, remains competitive -- pointing to pretrained featur">CF-05<span class="k">direct</span></div><div class="tag direct" title="摘要记录：用 object-centric 潜变量训练的策略在同一批任务上输给 DreamerV3；说明 object-centric 结构在策略学习路径上不构成充分优势，与 CF-05 构成两份独立的同向反证。［quote_insufficient：b2_body_extract XB2-06 行 quote 为重建指标表格行（DLPWM (ours) 0.943/0.064），仅支撑重建数字，不支撑策略学习负结果；机制描述依据 v1">CF-06<span class="k">direct</span></div></td><td class="direct"><div class="tag direct" title="知识图谱等符号结构化外置记忆改善联想/意义构建任务，但摘要明确记录其在基础事实记忆任务上显著低于标准 RAG 的连续向量检索——结构化外置与连续潜在检索各有牺牲【原文】However, their performance on more basic factual memory tasks drops considerably below standard RAG.（arXiv:2502.14802 摘要）">CF-02<span class="k">direct</span></div></td><td class="empty"><span class="emp">—</span></td></tr><tr><th class="rh">B3<span class="bn">持续学习</span></th><td class="inferred"><div class="tag inferred" title="摘要明确：深层 SNN 用 BPTT 训练需要大量内存且在神经形态硬件上仍然困难；DELL 用局部密集监督替代全局梯度传播，代价是块.detach 行为更像正则化——事件驱动硬件约束直接限制端到端长程梯度训练【原文】training deep SNNs with backpropagation through time (BPTT) requires substantial memory and remains difficult on">CF-03<span class="k">inferred</span></div><div class="tag inferred" title="摘要明确：CIM 模型训练受非线性权重更新、器件变异与模拟电路低精度制约；解法是混合精度——低精度 CIM 加速 VMM、数字单元累积高精度权重更新——即存内计算的能效优势与训练稳定性互斥，需以数字高精度补偿【原文】CIM-based model training faces challenges due to non-linear weight updates, device variations, and low-precision">CF-04<span class="k">inferred</span></div></td><td class="direct"><div class="tag direct" title="知识图谱等符号结构化外置记忆改善联想/意义构建任务，但摘要明确记录其在基础事实记忆任务上显著低于标准 RAG 的连续向量检索——结构化外置与连续潜在检索各有牺牲【原文】However, their performance on more basic factual memory tasks drops considerably below standard RAG.（arXiv:2502.14802 摘要）">CF-02<span class="k">direct</span></div></td><td class="empty"><span class="emp">—</span></td><td class="no_evidence"><div class="tag no_evidence" title="阶段一（语料内扫描，不检索）：papers_v2.csv 54 行 / foundational.csv 20 行 / excluded.csv 79 行 / b2_body_extract.csv 13 行，扫 title、claimed_mechanism、quantitative_result、quote（excluded 为 title_or_url/reason）字段。英文组合 replay|consolidation|ext">CF-08<span class="k">no_evidence</span></div></td></tr><tr><th class="rh">B4<span class="bn">具身性</span></th><td class="inferred"><div class="tag inferred" title="SpikWM（脉冲化 JEPA 世界模型，Push-T 为机器人操作控制任务）Table 1 补数后重判：连续基线 LeWM†[20] Push-T 成功率 90.4±4.3%，SpikWM (ours) 88.67±1.15%，Δ=90.4−88.67=1.73 个百分点，|Δ|≤2 → 精度持平（同表同指标同单位直接对比）；正文同时报告 SpikWM 算术能耗相对 LeWM 降低 75.6% → 能效与精度同时获得，双赢成立。修复前">CF-07<span class="k">inferred</span></div></td><td class="empty"><span class="emp">—</span></td><td class="no_evidence"><div class="tag no_evidence" title="阶段一（语料内扫描，不检索）：papers_v2.csv 54 行 / foundational.csv 20 行 / excluded.csv 79 行 / b2_body_extract.csv 13 行，扫 title、claimed_mechanism、quantitative_result、quote（excluded 为 title_or_url/reason）字段。英文组合 replay|consolidation|ext">CF-08<span class="k">no_evidence</span></div></td><td class="empty"><span class="emp">—</span></td></tr></tbody></table>
+<div class="legend">
+<span><i style="background:#2ea043"></i>direct：论文原文承认取舍（4 条）</span>
+<span><i style="background:#d29922"></i>inferred：困难存在但不构成互斥 / 需推断（3 条）</span>
+<span><i style="background:#6e7681"></i>no_evidence：已查无证据（1 条）</span>
+</div>
+<div class="gaps"><h2>空白的四格</h2><ul><li>B1–B1（能效比 × 能效比）</li><li>B2–B4（世界模型 × 具身性）</li><li>B3–B3（持续学习 × 持续学习）</li><li>B4–B4（具身性 × 具身性）</li></ul></div>
+<p class="note">
+B2–B4 的空白最值得注意：世界模型是具身规划的核心组件，两者耦合极紧，
+却没有任何一篇论文写下「为世界模型做的优化牺牲了具身性能」。<br>
+CF-03 与 CF-04 在定稿核对时由 direct 降为 inferred —— 两篇承认的是「困难」，
+且随即给出了解决方案，不构成互斥。CF-07 同理。
+</p></div></body></html>
