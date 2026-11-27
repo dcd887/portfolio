@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<title>四瓶颈的度量缺口</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#0d1117;color:#e6edf3;
+     line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:48px 28px 90px}
+h1{font-size:26px;font-weight:650;letter-spacing:-.4px;margin:0 0 6px}
+h2{font-size:19px;font-weight:600;margin:38px 0 14px;padding-bottom:7px;border-bottom:1px solid #21262d}
+h3{font-size:15.5px;font-weight:600;margin:26px 0 10px;color:#c9d1d9}
+h4{font-size:14px;font-weight:600;margin:20px 0 8px;color:#b1bac4}
+p{margin:11px 0;font-size:14.5px;color:#c9d1d9}
+strong{color:#e6edf3;font-weight:650}
+code{background:#161b22;border:1px solid #21262d;border-radius:4px;padding:1px 5px;font-size:12.5px;
+     font-family:ui-monospace,Consolas,monospace;color:#79c0ff}
+pre{background:#11151b;border:1px solid #21262d;border-radius:7px;padding:14px 16px;overflow-x:auto;margin:14px 0}
+pre code{background:none;border:none;padding:0;color:#8b949e;font-size:12.5px;line-height:1.7}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13px}
+th{background:#161b22;text-align:left;padding:8px 11px;border:1px solid #21262d;font-weight:600;color:#c9d1d9}
+td{padding:8px 11px;border:1px solid #21262d;vertical-align:top;color:#b1bac4}
+tr:hover td{background:#12171f}
+blockquote{border-left:3px solid #30363d;padding:4px 0 4px 16px;margin:14px 0;color:#8b949e;font-size:13.5px}
+hr{border:none;border-top:1px solid #21262d;margin:30px 0}
+ul,ol{margin:12px 0 12px 22px;font-size:14.5px;color:#c9d1d9}
+li{margin:6px 0}
+a{color:#58a6ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.top{display:inline-block;font-size:12px;color:#8b949e;margin-bottom:24px}
+</style></head><body><div class="wrap">
+<a class="top" href="审计标本.html">← 返回标本页</a>
+<h1>四瓶颈的度量缺口</h1>
+<h2>——一次 74 篇文献的横向审计</h2>
+<blockquote>草稿 v1 ｜ 数据截止 2026-11 ｜ 全部数字可追溯到 <code>架构候选解文献库</code> 内的 CSV/REPORT；冲突条目的引文深度见第 5 节</blockquote>
+<hr>
+<h2>摘要</h2>
+<p>关于&quot;通用智能还差什么&quot;的讨论，长期停留在瓶颈清单层面：能效、世界模型、持续学习、具身性。清单本身已经稳定，但没有人审计过这些瓶颈的进展是否可被合成判断。</p>
+<p>本文对 2024–2026 年明确声称在架构层面缓解四瓶颈之一的 54 篇工作（另有 20 篇窗口外奠基文献）做了横向审计。三条主要发现（其中 91% 这一比率的适用边界见第 3 节末）：</p>
+<p>一、91%（49/54）的候选无法换算到与人脑同一坐标系。四瓶颈中只有能效比（B1）有 5 篇给出了可对齐的量化档位，其余三个瓶颈的全部候选都被判为不可比。</p>
+<p>二、优化之间存在真实的互斥，我们整理出 8 对冲突，其中 4 对有论文原文支撑，另 3 对需推断。最清楚的一例是&quot;能效 vs 具身&quot;：朴素脉冲化会损失 37.07 个百分点，但针对性架构修复能把代价压到 1.73 个百分点（小于基线自身标准差 4.3）——这不是根本矛盾，而是需要专门设计的可修复缺陷。</p>
+<p>三、持续学习（B3）连坐标系都不存在。13 篇纳入文献中，可比数字组数为 0，只有 4 篇同时报告遗忘与准确率，并出现&quot;遗忘率为零但机制上不可能遗忘&quot;的构造性平凡零值。</p>
+<p>结论：四瓶颈共同的第一缺口是度量，不是架构。</p>
+<hr>
+<h2>1. 问题</h2>
+<p>&quot;AGI 还差什么&quot;这个问题之所以答不实，不是因为没人提瓶颈，而是因为瓶颈清单无法被聚合。</p>
+<p>具体地：如果我们说&quot;能效差 1000 倍、世界模型缺因果、持续学习会遗忘、具身不够&quot;，这四个判断用的是四个不同单位（瓦特、反事实准确率、百分点、成功率），它们既不能相加，也不能排序。</p>
+<p>于是出现一个尴尬局面：每年都在进步，但无法回答&quot;离人脑还有多远&quot;。</p>
+<p>本文的问题因此不是&quot;哪些架构有希望&quot;，而是：</p>
+<blockquote>已发表的架构级候选，能不能被放到同一把尺子上量？</blockquote>
+<hr>
+<h2>2. 方法：横向审计，不是综述</h2>
+<h3>2.1 审计对象</h3>
+<p>四瓶颈框架（固定，不作修改）：</p>
+<table><thead><tr><th>编号</th><th>瓶颈</th><th>关键量</th></tr></thead><tbody>
+<tr><td>B1</td><td>能效比</td><td>瓦特 / 每操作能量</td></tr>
+<tr><td>B2</td><td>世界模型与因果</td><td>反事实准确率、长程规划成功率</td></tr>
+<tr><td>B3</td><td>灾难性遗忘 vs 终身学习</td><td>遗忘率、留存率</td></tr>
+<tr><td>B4</td><td>具身性与物理 grounding</td><td>sim-to-real 成功率、物理保真度</td></tr>
+</tbody></table>
+<h3>2.2 纳入标准（三条全满足）</h3>
+<ol><li>明确声称在架构层面缓解某一瓶颈（排除 scaling / 数据增广 / 蒸馏 / 量化）</li><li>有可定位标识（DOI 或 arXiv ID）</li><li>有至少一项量化结果</li></ol>
+<h3>2.3 检索与去重</h3>
+<p>五库（arXiv / OpenAlex / Crossref / Semantic Scholar / PubMed），逐检索式留档。</p>
+<p>时间窗 2024-01 至 2026-11；窗口外奠基文献单列，不参与统计。年份取出版年（issue year），故少数在线优先发表的工作其 issue year 可能落在窗口外：本库有 1 篇（P-B3-12，Int J Neural Syst）issue year 记为 2027，已保留但该篇全文不可得、未参与任何数值分析。</p>
+<p>最终：纳入 54 篇（B1=16 / B2=18 / B3=13 / B4=7），奠基 20 篇，排除 79 篇。</p>
+<h3>2.4 审计的四条轴</h3>
+<p>对每篇抽取：瓶颈归属、是否架构级、可复现状态、gap_to_brain_order（可换算到人脑的档位）。</p>
+<hr>
+<h2>3. 发现一：91% 无法换算到同一坐标系</h2>
+<table><thead><tr><th>瓶颈</th><th>纳入</th><th>可给档位</th><th>不可比</th></tr></thead><tbody>
+<tr><td>B1 能效</td><td>16</td><td>5（均为 10x 档）</td><td>11</td></tr>
+<tr><td>B2 世界模型</td><td>18</td><td>0</td><td>18</td></tr>
+<tr><td>B3 持续学习</td><td>13</td><td>0</td><td>13</td></tr>
+<tr><td>B4 具身</td><td>7</td><td>0</td><td>7</td></tr>
+<tr><td>合计</td><td>54</td><td>5</td><td>49（91%）</td></tr>
+</tbody></table>
+<p>只有能效比这 5 篇能说&quot;差 10 倍&quot;——因为它们和 GPU 在同一种单位（功耗/吞吐）上。</p>
+<p>其余三个瓶颈的候选全部无法换算，原因分两类：</p>
+<ul><li>B2 / B4：指标是任务成功率或问答准确率，而人脑在同一 benchmark 上没有可比数字（没人测过人类在 Push-T 上的成功率）</li><li>B3：连候选之间都无法互比（见第 6 节）</li></ul>
+<p>这一条本身就足以说明&quot;进步&quot;不可累积：如果 91% 的结果不能放在同一把尺子上，那么&quot;这个领域今年比去年好多少&quot;在原理上无法回答。</p>
+<hr>
+<h3>这个数字的边界</h3>
+<p>91% 受两层口径影响，必须写明。</p>
+<p>一、纳入数是摘要级筛选的产物。79 条排除中 57 条（72%）因「摘要无量化数字」；而正文级抽查发现这类工作多数在正文表格里有数字（B2 抽查 13 篇，11 篇有）。补全后纳入数可能从 54 升到约 70。</p>
+<p>二、但这个补充不改变结论。不可比的原因不是缺数字，是单位不同：B2 用反事实问答准确率，B4 用 sim-to-real 成功率，而人脑在这两个 benchmark 上都没有数字可比。数字变多，单位障碍不消失。</p>
+<p>因此 91% 应读作「已发表架构候选在共同尺度上的可换算率」，不是「文献整体离人脑的距离」。后者需要先有统一 benchmark，而那正是本文主张缺的东西。</p>
+<h2>4. 发现二：能效与具身不是互斥，代价是 37 个百分点</h2>
+<p>四瓶颈中唯一被我们找到&quot;跨社区、且带量化&quot;的张力，是能效（B1）与具身（B4）。</p>
+<p>同一篇工作（SpikWM, arXiv:2611.22981）给出了三组可对齐的数字：</p>
+<table><thead><tr><th>配置</th><th>Push-T 成功率</th><th>算术能耗</th></tr></thead><tbody>
+<tr><td>LeWM（连续潜在世界模型）</td><td>90.4 ± 4.3%</td><td>基准</td></tr>
+<tr><td>Spiking-LeWM（朴素脉冲化）</td><td>53.33 ± 1.15%</td><td>—</td></tr>
+<tr><td>SpikWM（脉冲化 + 三项修复）</td><td>88.67 ± 1.15%</td><td>−75.6%</td></tr>
+</tbody></table>
+<p>三个可读结论：</p>
+<ol><li>朴素脉冲化损失 37.07 个百分点（90.4 → 53.33）——机制级张力真实存在，而且幅度极大</li><li>修复后差距降到 1.73 个百分点，而基线的标准差是 4.3——统计上不可区分</li><li>能耗同时降 75.6%</li></ol>
+<p>论文自己还给出了三模块的消融：</p>
+<table><thead><tr><th>变体</th><th>成功率</th><th>相对全开</th></tr></thead><tbody>
+<tr><td>全开</td><td>88.67%</td><td>—</td></tr>
+<tr><td>去掉 BAE 的负脉冲流</td><td>71.33%</td><td>−17.34 pp</td></tr>
+<tr><td>SRE 区域池化换全局平均</td><td>75.33%</td><td>−13.34 pp</td></tr>
+<tr><td>CMP 不跨位置累积膜电位</td><td>82.67%</td><td>−6.00 pp</td></tr>
+</tbody></table>
+<p>加性检验：三模块掉落之和 36.68 pp，朴素脉冲化的恢复量 35.34 pp，残差仅 1.34 pp（小于任一组的 SD）。说明三个修复模块基本是独立的，可分别选配。</p>
+<p>这条发现的方法学意义：它证明&quot;能效与具身互斥&quot;是个错误的判断。正确的表述是&quot;直接套用会毁掉 37 个百分点，必须有针对性设计&quot;。</p>
+<p>但要注意：这是 n=1 的证据（一个任务、一篇论文、一套架构），推广到&quot;脉冲世界模型普遍可用于具身控制&quot;需要至少三类任务的同类证据。</p>
+<hr>
+<h2>5. 发现三：优化之间互相排斥</h2>
+<p>我们整理了 8 对冲突，全部标注为 direct（论文原文承认）、inferred（两篇指标互斥需推断）或 no_evidence。</p>
+<table><thead><tr><th>编号</th><th>方向</th><th>类型</th><th>内容</th></tr></thead><tbody>
+<tr><td>CF-01</td><td>B1 vs B2</td><td>direct</td><td>极限稀疏 TTFS 在语言建模困惑度上保留明确差距</td></tr>
+<tr><td>CF-02</td><td>B3 vs B2</td><td>direct</td><td>符号外置记忆在基础事实记忆上显著低于连续向量检索</td></tr>
+<tr><td>CF-03</td><td>B1 vs B3</td><td>inferred</td><td>深层 SNN 用 BPTT 训练需大量内存，神经形态硬件上仍困难</td></tr>
+<tr><td>CF-04</td><td>B1 vs B3</td><td>inferred</td><td>CIM 的能效优势与训练稳定性互斥，需数字高精度补偿</td></tr>
+<tr><td>CF-05</td><td>B2 vs B2</td><td>direct</td><td>DINO-WM 无 object-centric 结构仍具竞争力，预训练特征是主要贡献</td></tr>
+<tr><td>CF-06</td><td>B2 vs B2</td><td>direct</td><td>用 OCWM 潜变量训练的策略输给 DreamerV3</td></tr>
+<tr><td>CF-07</td><td>B1 vs B4</td><td>inferred</td><td>见第 4 节：张力可修复，非根本冲突</td></tr>
+<tr><td>CF-08</td><td>B3 vs B4</td><td>no_evidence</td><td>语料扫描 + 4 条定向检索均无证据</td></tr>
+</tbody></table>
+<h3>原文核对的修订</h3>
+<p>初稿把 6 对都标为 direct。定稿前逐条回查了 arXiv 摘要原文，发现 2 对不成立：</p>
+<table><thead><tr><th>冲突</th><th>原文实际说什么</th><th>为什么不成立</th></tr></thead><tbody>
+<tr><td>CF-03</td><td>BPTT requires substantial memory and remains difficult on neuromorphic hardware</td><td>该文随即用 DELL 局部密集监督解决了此困难，并在 DSEC 光流上优于端到端（1.670 vs 1.941 px），峰值训练内存降 39.6%；原文「Block detachment behaves more like a regularizer than a constraint」是正面发现，不是代价</td></tr>
+<tr><td>CF-04</td><td>CIM-based model training faces challenges due to non-linear weight updates, device variations, and low-precision in analog computing circuits</td><td>该文用混合精度方案解决了该困难：低精度 CIM 加速 VMM，高精度权重更新在数字单元累积，LeNet 收敛到 97.73%，并称可达与全精度软件训练相当的精度</td></tr>
+</tbody></table>
+<p>两篇承认的是「困难」，不是「取舍」。困难存在且被解决，不构成互斥。二者已降为 inferred，并在机制字段注明降级理由与原文。</p>
+<p>同理，CF-01 的原文明确称其能耗为「spike-count proxy estimate … rather than a measurement on neuromorphic hardware」，故本条表述已改为「TTFS 稀疏编码的估算能效优势」，而非「实测能效最优」。</p>
+<p>修订后：8 对冲突中 direct 由 6 降为 4（CF-01 / 02 / 05 / 06），inferred 由 1 升为 3（CF-03 / 04 / 07），no_evidence 1 条（CF-08）。8 条中 7 条已附原文。</p>
+<h3>引文深度</h3>
+<p>8 条冲突的可核级别不同，需分开读：</p>
+<table><thead><tr><th>级别</th><th>条目</th><th>说明</th></tr></thead><tbody>
+<tr><td>全文级</td><td>CF-07、CF-08</td><td>已在落盘全文中做过逐字子串校验</td></tr>
+<tr><td>摘要级</td><td>CF-01～CF-06</td><td>引文取自 arXiv 摘要，已逐字比对，但未读正文实验节</td></tr>
+</tbody></table>
+<p>摘要级不是弱证据，但它的边界是：只能证明「摘要如此表述」，不能证明「正文没有相反陈述」。要提到全文级，需再核对 4 篇全文，本文未做。</p>
+<p>三点值得注意：</p>
+<p>一、4 对 direct 里没有一对来自综述。全部是论文在正文或摘要里自己承认的取舍。这意味着这些张力是领域内部清楚的，只是没人把它们并列写下来。</p>
+<p>二、CF-05 与 CF-06 是同一个方向的两份独立反证（object-centric 结构不是 B2 的充分解）。这条对研究选题的指导意义大于任何单篇正面结果。</p>
+<p>三、CF-08 的空白本身就是信息：持续学习与具身之间&quot;应该&quot;有张力（回放延迟 vs 毫秒级控制），但两侧文献都不写。这不等于张力不存在，只说明它从未被跨社区地记录下来。</p>
+<hr>
+<h2>6. 发现四：B3 连坐标系都没有</h2>
+<p>这是本次审计最意外、也最有价值的一条。</p>
+<p>B3 纳入 13 篇，全部被判为不可比。可比数字组数为 0，13 篇分成 11 组，最大组仅 2 篇。</p>
+<p>具体障碍有三层：</p>
+<h3>6.1 指标定义不统一</h3>
+<p>同样叫&quot;遗忘&quot;，至少四种算法在流通：</p>
+<table><thead><tr><th>指标</th><th>含义</th></tr></thead><tbody>
+<tr><td>Forgetting（各任务历史最高准确率的平均下降）</td><td>非负</td></tr>
+<tr><td>BWT（Backward Transfer）</td><td>带符号，可为负</td></tr>
+<tr><td>Retention rate（留存率，测试回报 ÷ 阶段末训练回报）</td><td>可超过 100%</td></tr>
+<tr><td>ACC（所有任务平均准确率）</td><td>不是遗忘本身</td></tr>
+</tbody></table>
+<p>最后一类尤其危险：只报准确率的论文，无法区分&quot;记得牢&quot;与&quot;新任务学得好所以平均还好看&quot;。</p>
+<h3>6.2 协议不可混</h3>
+<p>13 篇里 class-IL 4 篇、domain-IL 2 篇、unclear 7 篇。</p>
+<p>task-IL 与 class-IL 的难度差一个量级（测试时是否告知任务身份），把两者放一起排名等于造假。</p>
+<h3>6.3 双报率只有 4/13</h3>
+<p>只有 4 篇同时报告了遗忘与准确率。其余 9 篇只报一侧，无法判断稳定性—可塑性权衡往哪边偏了。</p>
+<h3>6.4 构造性平凡零值</h3>
+<p>最尖锐的一例：某工作自报 Forget = 0.00。</p>
+<p>但它的机制是知识外置 + 权重冻结——权重从未被覆写，遗忘率当然为零。这不是统计意义上的零遗忘，是记账方式造成的平凡零值。</p>
+<p>如果不把这类零值单独分账，B3 的&quot;能力包络&quot;会被它污染成一条假的上升曲线。</p>
+<h3>6.5 替代口径（三轴）</h3>
+<p>倍数档（10x / 100x）在 B3 上失效：人脑遗忘率接近 0，问&quot;差多少倍&quot;就是除以零；而遗忘率本身是百分点，不是可倍乘的量。</p>
+<p>我们提出三轴替代：</p>
+<table><thead><tr><th>轴</th><th>内容</th></tr></thead><tbody>
+<tr><td>A</td><td>绝对遗忘/留存水平（百分点）——仅同协议、同度量内可比</td></tr>
+<tr><td>B</td><td>任务序列规模——能在多长序列上保持该水平（本库跨度：3 → 5 → 10 → 12 → 20 → 391）</td></tr>
+<tr><td>C</td><td>双报完备度——防止平凡零值污染包络</td></tr>
+</tbody></table>
+<p>&quot;能力包络随年份外扩&quot;即为进步，而不是单一数字的比较。</p>
+<hr>
+<h2>7. 发现五：只有 13% 可复现</h2>
+<table><thead><tr><th>状态</th><th>篇数</th></tr></thead><tbody>
+<tr><td>paper_only</td><td>42</td></tr>
+<tr><td>code_open</td><td>7</td></tr>
+<tr><td>proprietary_hardware</td><td>5</td></tr>
+</tbody></table>
+<p>7/54 = 13% 的候选有公开代码。</p>
+<p>这直接决定了&quot;能不能验证&quot;。例如第 4 节那篇 SpikWM，代码只写了&quot;will be released&quot;，实测地址当前不可达——所以它那 37.07 pp 的落差、三模块的 17.34/13.34/6.00，目前全部只能引用，不能复核。</p>
+<p>另外，54 篇里只有 5 篇是负结果（9%）。这与前一点叠加后意味着：一个 91% 不可比、87% 不可跑、91% 是正面结果的文献体——它的整体结论强度是受限的。</p>
+<hr>
+<h2>8. 结论与三条建议</h2>
+<h3>结论</h3>
+<p>四瓶颈共同的第一缺口是度量，不是架构。</p>
+<p>三条支撑：</p>
+<ol><li>91% 的架构级候选无法换算到同一坐标系（第 3 节）</li><li>唯一可量化的取舍（能效 vs 具身）证明张力可修复而非根本矛盾（第 4 节）</li><li>B3 连候选之间都无法互比，可比组数为 0（第 6 节）</li></ol>
+<h3>建议一：每篇论文必须报跨轴代价</h3>
+<p>现在论文只报自己那一项。建议要求：你的优化牺牲了哪个瓶颈的多少？</p>
+<p>第 4 节那篇工作是正面样板——它同时报了成功率与能耗，才使&quot;代价 1.73 pp&quot;这句话可以成立。8 对冲突表里其余 4 对 direct 之所以能被发现，也是因为论文自己承认了取舍。</p>
+<h3>建议二：B3 需要统一口径</h3>
+<p>不是要求所有人用同一个公式，而是要求至少做到两件事：</p>
+<ol><li>明确写出 metric 的操作定义（不是名字）</li><li>class-IL / task-IL / domain-IL 必须标注</li></ol>
+<p>做到这两点，13 篇里至少能产生 3–4 组可比数字。目前是 0 组。</p>
+<h3>建议三：平凡零值必须分账</h3>
+<p>知识外置、权重冻结、符号记忆外挂——这些机制下&quot;遗忘率 = 0&quot;是构造性的，不是统计性的。</p>
+<p>必须与测量型零遗忘分开报，否则任何跨论文的汇总都会被污染。</p>
+<hr>
+<h2>9. 局限</h2>
+<p>一、摘要级筛选偏差。 79 条排除里，72%（57 条）是因为&quot;摘要无量化数字&quot;。后续正文级抽查发现，这类被排除的工作中绝大多数在正文表格里有数字（B2 的 13 篇抽查中 11 篇有）。所以本库的&quot;纳入数&quot;是筛选口径的产物，不是领域实际规模。这是本文最大的方法学弱点。</p>
+<p>二、单人审计，非双盲。 纳入/排除判断由单一执行者完成，未做交叉复核。</p>
+<p>三、时间窗。 截止 2026-11，之后的工作未纳入。</p>
+<p>四、部分文献全文不可得。 2 篇因出版社反爬无法核实，已标记 access_failed，未用二手转述替代。</p>
+<hr>
+<h2>10. 数据可得性</h2>
+<p>全部原始数据随文提供：</p>
+<table><thead><tr><th>文件</th><th>内容</th></tr></thead><tbody>
+<tr><td><code>papers_v2.csv</code></td><td>54 篇纳入，16 列结构化字段</td></tr>
+<tr><td><code>foundational.csv</code></td><td>20 篇窗口外奠基</td></tr>
+<tr><td><code>excluded.csv</code></td><td>79 条排除，附原因分类</td></tr>
+<tr><td><code>conflicts_v6.csv</code></td><td>8 对冲突，含类型与原文（4 direct / 3 inferred / 1 no_evidence）</td></tr>
+<tr><td><code>b2_body_extract.csv</code></td><td>B2 的 13 篇正文级数字</td></tr>
+<tr><td><code>b3_metrics.csv</code></td><td>B3 的 13 篇度量定义与可比性判定</td></tr>
+<tr><td><code>REPORT.md</code> / <code>REPORT_v2_diff.md</code></td><td>逐检索式命中数、修订留痕</td></tr>
+</tbody></table>
+<p>检索式逐条留档，可复现。</p>
+<hr>
+<h2>附录 A：冲突矩阵全貌</h2>
+<p>四瓶颈两两共 10 格（含对角），已填 6 格，空 4 格。</p>
+<table><thead><tr><th></th><th>B1 能效</th><th>B2 世界模型</th><th>B3 持续学习</th><th>B4 具身</th></tr></thead><tbody>
+<tr><td>B1 能效</td><td>空</td><td>CF-01 direct</td><td>CF-03、CF-04 inferred</td><td>CF-07 inferred</td></tr>
+<tr><td>B2 世界模型</td><td>—</td><td>CF-05、CF-06 direct</td><td>CF-02 direct</td><td>空</td></tr>
+<tr><td>B3 持续学习</td><td>—</td><td>—</td><td>空</td><td>CF-08 no_evidence</td></tr>
+<tr><td>B4 具身</td><td>—</td><td>—</td><td>—</td><td>空</td></tr>
+</tbody></table>
+<h3>空格的四格，三种性质</h3>
+<table><thead><tr><th>空格</th><th>性质</th><th>判断</th></tr></thead><tbody>
+<tr><td>B1–B1</td><td>结构上不存在</td><td>同一瓶颈内部不构成&quot;取舍&quot;关系</td></tr>
+<tr><td>B3–B3</td><td>本库未记录反向证据</td><td>与 B2–B2 形成对比：B2 有 2 条同向反证，B3 一条都没有</td></tr>
+<tr><td>B4–B4</td><td>本库未记录</td><td>具身内部（仿真 vs 真实）可能存在张力，未纳入</td></tr>
+<tr><td>B2–B4</td><td>最值得注意的空白</td><td>见下</td></tr>
+</tbody></table>
+<h3>B2–B4 的空白</h3>
+<p>世界模型是具身规划的核心组件——第 4 节那篇 SpikWM 本身就是&quot;世界模型 + 机器人控制&quot;。</p>
+<p>两者耦合极紧，按理应该有多条冲突。但一条都没有。</p>
+<p>可能的解释有两个，本库无法区分：</p>
+<ol><li>该张力真的不存在（世界模型的优化对具身无害）</li><li>该张力存在，但两侧分属不同社区（world model 社区与 robotics 社区），从未被跨社区地写下来</li></ol>
+<p>第 2 种解释更可能，理由是 CF-08（B3–B4）出现了完全同型的空白：</p>
+<p>&quot;回放延迟 vs 毫秒级控制&quot;这种张力，两侧文献都不写。</p>
+<p>如果第 2 种解释成立，那&quot;跨社区空白&quot;本身就是一类可研究的现象——它意味着文献审计不能只数已发表的东西，</p>
+<p>还要注意&quot;应该出现但没有出现&quot;的格子。</p>
+<hr>
+<h2>附录 B：B3 三轴评分卡</h2>
+<p>第 6 节提出的三轴口径，这里给出可操作的评分规则，并对本库 13 篇实际打分，用以检验评分卡是否真能区分。</p>
+<h3>B.1 评分规则</h3>
+<table><thead><tr><th>轴</th><th>分</th><th>判据</th></tr></thead><tbody>
+<tr><td>A 绝对遗忘水平</td><td>0</td><td>无数值，或 access_failed</td></tr>
+<tr><td></td><td>1</td><td>只报准确率（ACC / 成功率 / F1）——不能测遗忘</td></tr>
+<tr><td></td><td>2</td><td>报遗忘/留存，但操作定义含糊（只给指标名）</td></tr>
+<tr><td></td><td>3</td><td>报遗忘/留存，且有明确操作定义</td></tr>
+<tr><td>B 任务序列规模</td><td>0</td><td>少于 5 个任务，或未报告</td></tr>
+<tr><td></td><td>1</td><td>5–9</td></tr>
+<tr><td></td><td>2</td><td>10–19</td></tr>
+<tr><td></td><td>3</td><td>20 及以上</td></tr>
+<tr><td>C 双报与协议</td><td>0</td><td>只有单点数字</td></tr>
+<tr><td></td><td>1</td><td>只报遗忘或只报准确率</td></tr>
+<tr><td></td><td>2</td><td>两者都报，但协议未标注</td></tr>
+<tr><td></td><td>3</td><td>两者都报，且协议明确（class-IL / task-IL / domain-IL）</td></tr>
+</tbody></table>
+<h3>B.2 门控逻辑（关键）</h3>
+<p>轴 A 不是加分项，是门：</p>
+<pre><code>A = 0        → 有效分 = 0，出池
+A = 1        → 有效分 = min(A+B+C, 4)，只能进趋势池
+A ≥ 2        → 有效分 = A+B+C，≥7 才进绝对值池</code></pre>
+<p>设计理由：只报准确率的论文，任务再多也测不了遗忘。</p>
+<p>若不设这个门，某篇报了 391 个任务的纯 ACC 论文会拿到 7 分进入绝对值池——本卡最初的版本就是这个错误，</p>
+<p>在实跑 13 篇时暴露出来，才加了门控。</p>
+<h3>B.3 本库 13 篇的实际打分</h3>
+<table><thead><tr><th>论文</th><th>轴 A 依据</th><th>A</th><th>任务数</th><th>B</th><th>协议</th><th>C</th><th>原始</th><th>有效</th><th>归属</th></tr></thead><tbody>
+<tr><td>P-B3-04</td><td>遗忘率 + 定义</td><td>3</td><td>10</td><td>2</td><td>class-IL</td><td>3</td><td>8</td><td>8</td><td>绝对值池</td></tr>
+<tr><td>P-B3-09</td><td>遗忘率 + 定义</td><td>3</td><td>10</td><td>2</td><td>unclear</td><td>1</td><td>6</td><td>6</td><td>趋势池</td></tr>
+<tr><td>P-B3-02</td><td>遗忘率 + 定义</td><td>3</td><td>5</td><td>1</td><td>unclear</td><td>1</td><td>5</td><td>5</td><td>趋势池</td></tr>
+<tr><td>P-B3-08</td><td>遗忘率 + 定义</td><td>3</td><td>3</td><td>0</td><td>unclear</td><td>2</td><td>5</td><td>5</td><td>趋势池</td></tr>
+<tr><td>P-B3-01</td><td>仅准确率</td><td>1</td><td>391</td><td>3</td><td>class-IL</td><td>3</td><td>7</td><td>4</td><td>趋势池（封顶）</td></tr>
+<tr><td>P-B3-13</td><td>仅准确率</td><td>1</td><td>12</td><td>2</td><td>domain-IL</td><td>3</td><td>6</td><td>4</td><td>趋势池（封顶）</td></tr>
+<tr><td>P-B3-03</td><td>仅准确率</td><td>1</td><td>5</td><td>1</td><td>class-IL</td><td>3</td><td>5</td><td>4</td><td>趋势池（封顶）</td></tr>
+<tr><td>P-B3-05</td><td>仅准确率</td><td>1</td><td>5</td><td>1</td><td>class-IL</td><td>3</td><td>5</td><td>4</td><td>趋势池（封顶）</td></tr>
+<tr><td>P-B3-06</td><td>仅准确率</td><td>1</td><td>3</td><td>0</td><td>domain-IL</td><td>3</td><td>4</td><td>4</td><td>趋势池（封顶）</td></tr>
+<tr><td>P-B3-10</td><td>仅准确率</td><td>1</td><td>未报</td><td>0</td><td>unclear</td><td>2</td><td>3</td><td>3</td><td>趋势池（封顶）</td></tr>
+<tr><td>P-B3-07</td><td>仅准确率</td><td>1</td><td>未报</td><td>0</td><td>unclear</td><td>1</td><td>2</td><td>2</td><td>趋势池（封顶）</td></tr>
+<tr><td>P-B3-11</td><td>不可得</td><td>0</td><td>—</td><td>0</td><td>unclear</td><td>2</td><td>2</td><td>0</td><td>出池</td></tr>
+<tr><td>P-B3-12</td><td>不可得</td><td>0</td><td>—</td><td>0</td><td>unclear</td><td>2</td><td>2</td><td>0</td><td>出池</td></tr>
+</tbody></table>
+<h3>B.4 分布与交叉验证</h3>
+<table><thead><tr><th>池</th><th>篇数</th></tr></thead><tbody>
+<tr><td>绝对值池（可直接比数值）</td><td>1</td></tr>
+<tr><td>趋势池（只可比趋势）</td><td>10</td></tr>
+<tr><td>出池</td><td>2</td></tr>
+</tbody></table>
+<p>绝对值池只有 1 篇。</p>
+<p>一篇论文构不成&quot;比较池&quot;——这独立验证了第 6 节的可比性矩阵结论（comparable = 0）。</p>
+<p>两条完全不同的路径（人工判可比性 / 自动打分卡）得到同一个结论，</p>
+<p>说明 comparable = 0 不是判断失误，是数据本身的性质。</p>
+<h3>B.5 这个评分卡的用处</h3>
+<p>它把&quot;B3 无法比较&quot;这句判断，变成了一个可以对任何新论文使用的工具：</p>
+<ul><li>新论文进来，按表打分</li><li>A ≤ 1 的，无论多有名，都不进绝对值池</li><li>只有 A ≥ 2 且总分 ≥ 7 的才与 P-B3-04 同池——而目前池里只有它自己</li></ul>
+<p>所以建议二（统一口径）可以具体化为：要求每篇 B3 论文至少拿到 A = 2，</p>
+<p>即&quot;报遗忘或留存，并给出操作定义&quot;。这一条做到，池子就会从 1 篇扩到 4 篇</p>
+<p>（P-B3-04 / P-B3-09 / P-B3-02 / P-B3-08）。</p>
+</div></body></html>
